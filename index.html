@@ -11,6 +11,9 @@
       --yellow-mid: #ffd426;
       --yellow-warm: #ffb800;
       --yellow-dim: rgba(255, 224, 92, 0.78);
+      --stealth-ink: #b9bec8;
+      --stealth-line: rgba(165, 174, 190, 0.24);
+      --stealth-glow: rgba(145, 160, 185, 0.16);
     }
 
     * {
@@ -51,6 +54,70 @@
       opacity: 1;
       z-index: 4;
       pointer-events: none;
+    }
+
+    /* Dark / stealthy click-to-start gate overlay */
+    #start-gate {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(68, 76, 92, 0.16) 0%, rgba(7, 9, 13, 0.94) 52%, #000000 100%);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      cursor: pointer;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    #start-gate::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.85) 15%, transparent 75%);
+      pointer-events: none;
+    }
+
+    #start-gate.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .start-btn {
+      position: relative;
+      z-index: 1;
+      background: linear-gradient(180deg, #1b1f28 0%, #0c0e13 100%);
+      color: var(--stealth-ink);
+      border: 1px solid var(--stealth-line);
+      border-radius: 999px;
+      padding: 14px 34px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 0 26px var(--stealth-glow);
+      transition: background 0.2s ease, transform 0.18s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .start-btn:hover {
+      background: linear-gradient(180deg, #252b37 0%, #11141c 100%);
+      color: #e6ebf5;
+      border-color: rgba(220, 228, 242, 0.55);
+      transform: translateY(-1px);
+      box-shadow: 0 0 32px rgba(175, 190, 215, 0.24);
+    }
+
+    .start-btn:active {
+      transform: translateY(0) scale(0.99);
     }
 
     .stage {
@@ -224,6 +291,14 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .top-bar.visible {
+      opacity: 1;
+      pointer-events: auto;
     }
 
     .controls {
@@ -271,7 +346,12 @@
 <body>
   <canvas id="fx-canvas"></canvas>
 
-  <div class="top-bar">
+  <!-- Dark / stealthy click gate: nothing animates or plays audio until clicked -->
+  <div id="start-gate" role="button" tabindex="0" aria-label="Click to start animation and audio">
+    <button type="button" class="start-btn" id="startBtn">Click To Start</button>
+  </div>
+
+  <div class="top-bar" id="topBar">
     <button type="button" id="muteBtn" aria-label="Toggle Mute">Mute</button>
   </div>
 
@@ -385,6 +465,10 @@
     const ctx = canvas.getContext("2d");
     const screenFade = document.getElementById("screen-fade");
 
+    const startGate = document.getElementById("start-gate");
+    const startBtn = document.getElementById("startBtn");
+    const topBar = document.getElementById("topBar");
+
     const sceneSemi = document.getElementById("sceneSemi");
     const sceneFinals = document.getElementById("sceneFinals");
 
@@ -413,7 +497,7 @@
       height = canvas.height = window.innerHeight;
     });
 
-    // --- Web Audio Synthesizer: Always-Active Engine + Mute Button ---
+    // --- Web Audio Synthesizer: Starts only when user clicks ---
     let audioCtx = null;
     let masterGain = null;
     let isMuted = false;
@@ -425,7 +509,7 @@
     const SEMI_NOTES = [293.66, 349.23, 440.00, 523.25, 587.33, 440.00, 349.23, 392.00];
     const FINALS_NOTES = [523.25, 659.25, 783.99, 1046.50, 987.77, 783.99, 880.00, 1046.50];
 
-    function ensureAudioContext() {
+    function initAndStartAudio() {
       if (!audioCtx) {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         if (!AudioContextClass) return null;
@@ -437,15 +521,15 @@
       if (audioCtx.state === "suspended") {
         audioCtx.resume().catch(() => {});
       }
+      startMusicLoop();
       return audioCtx;
     }
 
     function playTone(freq, duration, type = "triangle", gainPeak = 0.14, delay = 0) {
-      const ac = ensureAudioContext();
-      if (!ac || !masterGain || isMuted || ac.state !== "running") return;
-      const now = ac.currentTime + delay;
-      const osc = ac.createOscillator();
-      const g = ac.createGain();
+      if (!hasStarted || isMuted || !audioCtx || !masterGain || audioCtx.state !== "running") return;
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
       osc.type = type;
       osc.frequency.setValueAtTime(freq, now);
       g.gain.setValueAtTime(0.0001, now);
@@ -475,9 +559,7 @@
       if (musicInterval) clearInterval(musicInterval);
       musicStep = 0;
       musicInterval = setInterval(() => {
-        if (isMuted) return;
-        const ac = ensureAudioContext();
-        if (!ac || ac.state !== "running") return;
+        if (!hasStarted || isMuted || !audioCtx || audioCtx.state !== "running") return;
         const elapsed = performance.now() - startTime;
         const inFinals = elapsed >= FINALS_START;
         const scale = inFinals ? FINALS_NOTES : SEMI_NOTES;
@@ -490,15 +572,6 @@
       }, 280);
     }
 
-    // Attempt immediate audio setup on load and resume on first gesture if browser blocks autoplay
-    ensureAudioContext();
-    startMusicLoop();
-    ["pointerdown", "keydown", "touchstart"].forEach((evt) => {
-      window.addEventListener(evt, () => {
-        ensureAudioContext();
-      }, { passive: true });
-    });
-
     function updateMuteButtonLabel() {
       muteBtn.textContent = isMuted ? "Unmute" : "Mute";
       muteBtn.setAttribute("aria-pressed", String(isMuted));
@@ -507,18 +580,18 @@
     muteBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       isMuted = !isMuted;
-      const ac = ensureAudioContext();
-      if (masterGain && ac) {
-        masterGain.gain.setTargetAtTime(isMuted ? 0 : 0.3, ac.currentTime, 0.02);
+      if (masterGain && audioCtx) {
+        masterGain.gain.setTargetAtTime(isMuted ? 0 : 0.3, audioCtx.currentTime, 0.02);
       }
       updateMuteButtonLabel();
     });
 
-    // --- Animation Timeline ---
+    // --- Animation Timeline (Locked until click) ---
     const TOTAL_DURATION = 9400;
     const FINALS_START = 4500;
 
-    let startTime = performance.now();
+    let hasStarted = false;
+    let startTime = 0;
     let burstSpawned = false;
     let finalsSpawned = false;
     let particles = [];
@@ -685,34 +758,56 @@
       ctx.restore();
     }
 
-    function resetAnimation() {
-      ensureAudioContext();
+    function beginSequence() {
+      hasStarted = true;
       startTime = performance.now();
       musicStep = 0;
       burstSpawned = false;
       finalsSpawned = false;
-      sfxSemiPlayed = false;
-      sfxFinalsPlayed = false;
       particles = [];
       initYellowItems();
       controls.classList.remove("visible");
+      topBar.classList.add("visible");
       meterFill.style.width = "0%";
       screenFade.style.opacity = "1";
+      startGate.classList.add("hidden");
+      initAndStartAudio();
     }
+
+    startBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      beginSequence();
+    });
+
+    startGate.addEventListener("click", () => {
+      beginSequence();
+    });
+
+    startGate.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        beginSequence();
+      }
+    });
 
     replayBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      resetAnimation();
+      beginSequence();
     });
 
     initYellowItems();
 
     function render(now) {
-      const elapsed = now - startTime;
-      const t = Math.min(elapsed, TOTAL_DURATION);
-
       ctx.fillStyle = "#000000";
       ctx.fillRect(0, 0, width, height);
+
+      if (!hasStarted) {
+        requestAnimationFrame(render);
+        return;
+      }
+
+      const elapsed = now - startTime;
+      const t = Math.min(elapsed, TOTAL_DURATION);
 
       const screenFadeOpacity = 1 - easeOutCubic(clamp01(t / 1500));
       screenFade.style.opacity = screenFadeOpacity.toFixed(3);
