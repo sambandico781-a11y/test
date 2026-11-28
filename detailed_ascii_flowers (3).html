@@ -1,0 +1,1775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yellow Flowers — High-Definition ASCII Bouquet</title>
+  <style>
+    /* =====================================================================
+       Offline Pitch-Black Studio Tokens & Full-Viewport Stage Layout
+       Zero external network requests, CDNs, fonts, or image assets.
+       ===================================================================== */
+    :root {
+      --bg-void: #050508;
+      --bg-glass: rgba(10, 12, 19, 0.78);
+      --bg-glass-hover: rgba(20, 24, 38, 0.92);
+      --border-hairline: rgba(255, 232, 130, 0.16);
+      --border-gold: rgba(250, 204, 21, 0.45);
+      --text-primary: #fff8d6;
+      --text-secondary: #b7becf;
+      --text-muted: #6f778d;
+      --gold-bright: #fff3a8;
+      --gold-main: #ffe066;
+      --gold-amber: #f5b82e;
+      --leaf-bright: #7cc25a;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-void);
+      color: var(--text-primary);
+      font-family: Georgia, "Times New Roman", Times, serif;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    /* Full-Viewport Bouquet & Background Quote Stage */
+    .full-stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(circle at 50% 44%, rgba(255, 216, 77, 0.065) 0%, rgba(5, 5, 8, 0.96) 68%),
+        radial-gradient(circle at 22% 78%, rgba(124, 194, 90, 0.035) 0%, transparent 45%);
+    }
+
+    /* Background Quote Layer Directly Behind the Bouquet */
+    .bg-quote-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(24px, 6vw, 72px);
+      text-align: center;
+      transition: opacity 0.35s ease;
+    }
+
+    .bg-quote-layer.is-hidden {
+      opacity: 0;
+    }
+
+    .bg-quote-inner {
+      max-width: min(860px, 86vw);
+    }
+
+    .bg-quote-kicker {
+      font-size: clamp(10px, 1.1vw, 12px);
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: rgba(255, 224, 102, 0.24);
+      margin-bottom: 14px;
+    }
+
+    blockquote.bg-quote-text {
+      margin: 0;
+      font-style: italic;
+      font-weight: normal;
+      font-size: clamp(1.35rem, 3.2vw, 2.55rem);
+      line-height: 1.42;
+      letter-spacing: 0.01em;
+      color: rgba(255, 243, 168, 0.20);
+      text-shadow: 0 0 28px rgba(245, 184, 46, 0.08);
+    }
+
+    .bg-quote-char {
+      transition: opacity 0.25s ease, color 0.35s ease;
+    }
+
+    .bg-quote-char.accent {
+      color: rgba(255, 224, 102, 0.28);
+    }
+
+    .bg-quote-sub {
+      margin-top: 16px;
+      font-size: clamp(11px, 1.25vw, 14px);
+      letter-spacing: 0.06em;
+      color: rgba(183, 190, 207, 0.19);
+    }
+
+    /* High-Definition ASCII Bouquet Canvas Over Background Quote */
+    canvas#bouquetCanvas {
+      position: relative;
+      z-index: 2;
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    /* Top-Left Corner Quote */
+    .top-left-quote {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 11;
+      max-width: min(310px, calc(100vw - 88px));
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(9, 11, 18, 0.42);
+      border-left: 2px solid rgba(255, 224, 102, 0.36);
+      pointer-events: none;
+    }
+
+    .top-left-quote-text {
+      margin: 0;
+      font-style: italic;
+      font-weight: normal;
+      font-size: clamp(0.78rem, 1.25vw, 0.96rem);
+      line-height: 1.42;
+      color: rgba(255, 243, 168, 0.56);
+      text-shadow: 0 0 18px rgba(245, 184, 46, 0.12);
+    }
+
+    .top-left-quote-sub {
+      margin-top: 5px;
+      font-size: 9.5px;
+      letter-spacing: 0.08em;
+      color: rgba(183, 190, 207, 0.45);
+    }
+
+    /* Collapsible Floating Side Dock on Right Edge */
+    .side-dock-wrap {
+      position: fixed;
+      top: 50%;
+      right: 12px;
+      transform: translateY(-50%);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dock-toggle-tab {
+      width: 34px;
+      height: 84px;
+      border-radius: 12px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-glass);
+      backdrop-filter: blur(10px);
+      color: var(--gold-bright);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .dock-toggle-tab:hover {
+      background: var(--bg-glass-hover);
+      border-color: var(--border-gold);
+      color: #ffffff;
+    }
+
+    .side-panel {
+      width: 196px;
+      max-height: calc(100vh - 36px);
+      overflow-y: auto;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.78);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      transition: opacity 0.22s ease, transform 0.22s ease, width 0.22s ease, padding 0.22s ease;
+    }
+
+    .side-dock-wrap.collapsed .side-panel {
+      display: none;
+    }
+
+    .panel-section-title {
+      font-size: 9.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .btn-col {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .f-btn {
+      flex: 1 1 auto;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(18, 22, 34, 0.85);
+      color: var(--text-secondary);
+      font-size: 10.5px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.16s ease;
+    }
+
+    .f-btn:hover {
+      border-color: var(--border-gold);
+      color: var(--text-primary);
+      background: rgba(30, 36, 54, 0.92);
+    }
+
+    .f-btn.primary {
+      background: linear-gradient(180deg, #fff3a8 0%, #f5b82e 100%);
+      border-color: rgba(255, 243, 168, 0.7);
+      color: #09090d;
+      font-weight: 700;
+    }
+
+    .f-btn.primary:hover {
+      background: linear-gradient(180deg, #ffffff 0%, #ffe066 100%);
+    }
+
+    .f-btn[aria-pressed="true"],
+    .f-btn.active {
+      border-color: var(--border-gold);
+      background: rgba(255, 224, 102, 0.16);
+      color: var(--gold-bright);
+    }
+
+    .focus-item {
+      text-align: left;
+      padding: 5px 8px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: rgba(16, 20, 31, 0.65);
+      color: var(--text-secondary);
+      font-size: 10.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.15s ease;
+    }
+
+    .focus-item:hover {
+      border-color: rgba(255, 224, 102, 0.25);
+      color: var(--text-primary);
+    }
+
+    .focus-item.active {
+      border-color: var(--border-gold);
+      background: rgba(255, 224, 102, 0.15);
+      color: var(--gold-bright);
+    }
+
+    .mini-progress {
+      width: 100%;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin-top: 2px;
+    }
+
+    .mini-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #e09218, #ffe066, #fff9d6);
+      transition: width 80ms linear;
+    }
+
+    @media (max-width: 600px) {
+      .side-dock-wrap {
+        top: auto;
+        bottom: 12px;
+        right: 10px;
+        transform: none;
+        flex-direction: column-reverse;
+        align-items: flex-end;
+      }
+
+      .dock-toggle-tab {
+        width: auto;
+        height: 30px;
+        padding: 0 12px;
+        writing-mode: horizontal-tb;
+        border-radius: 999px;
+      }
+
+      .side-panel {
+        width: min(210px, calc(100vw - 24px));
+        max-height: 62vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="stageRoot" class="full-stage">
+    <!-- High-Definition ASCII & Stipple Bouquet Canvas -->
+    <canvas id="bouquetCanvas" aria-label="High-Definition ASCII Yellow Flower Bouquet"></canvas>
+
+    <!-- Top-Left Corner Quote -->
+    <div id="topLeftQuote" class="top-left-quote" aria-live="polite">
+      <blockquote id="topLeftQuoteText" class="top-left-quote-text"></blockquote>
+    </div>
+
+    <!-- Collapsible Floating Side Controls -->
+    <aside id="sideDock" class="side-dock-wrap collapsed" aria-label="Bouquet Controls">
+      <button id="dockToggleBtn" type="button" class="dock-toggle-tab mono" aria-expanded="false">
+        CONTROLS
+      </button>
+
+      <div class="side-panel">
+        <div>
+          <div class="panel-section-title mono">Playback</div>
+          <div class="btn-row">
+            <button id="replayBtn" type="button" class="f-btn mono primary">Replay</button>
+            <button id="breezeBtn" type="button" class="f-btn mono" aria-pressed="true">Breeze</button>
+          </div>
+          <div class="btn-row" style="margin-top: 5px;">
+            <button id="musicBtn" type="button" class="f-btn mono" aria-pressed="true">Music: On</button>
+          </div>
+          <div id="audioTrackLabel" class="mono" style="font-size: 9.5px; color: var(--text-muted); margin-top: 4px;">
+            Nature Ambient: Always On
+          </div>
+          <div class="mini-progress">
+            <div id="progressBar" class="mini-progress-fill"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="panel-section-title mono">Speed</div>
+          <div class="btn-row">
+            <button type="button" class="f-btn mono speed-btn" data-speed="0.6">0.6x</button>
+            <button type="button" class="f-btn mono speed-btn active" data-speed="1.0">1x</button>
+            <button type="button" class="f-btn mono speed-btn" data-speed="1.6">1.6x</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="panel-section-title mono">Flower Focus</div>
+          <div class="btn-col" id="focusList">
+            <button type="button" class="focus-item mono active" data-focus="all">
+              <span>All Blooms</span><span>16</span>
+            </button>
+            <button type="button" class="focus-item mono" data-focus="star_lily">
+              <span>Star Lilies</span><span>6</span>
+            </button>
+            <button type="button" class="focus-item mono" data-focus="golden_tulip">
+              <span>Golden Tulips</span><span>4</span>
+            </button>
+            <button type="button" class="focus-item mono" data-focus="garden_rose">
+              <span>Garden Roses</span><span>3</span>
+            </button>
+            <button type="button" class="focus-item mono" data-focus="daisy">
+              <span>Daisies</span><span>3</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+      // Fine-grain ASCII & stipple glyph ramps ordered from delicate stipple to dense core
+      const STIPPLE_RAMP = ['`', "'", '.', ':', ';', '~', '-', '+', '*', '=', '#', '%', '@'];
+      const PETAL_RAMP = ['.', ':', '+', '*', '=', '#', '%', '@'];
+      const VEIN_RAMP = ['|', '/', '\\', '-', '~', ':', '+'];
+      const STAMEN_RAMP = ['*', '+', ';', ':', '.'];
+
+      // Rich yellow-to-amber-to-cream palette & botanical green palette
+      const YELLOW_TONES = {
+        creamHighlight: '#fff9d6',
+        paleGold: '#fff3a8',
+        sunGold: '#ffe066',
+        richYellow: '#f5b82e',
+        warmAmber: '#e09218',
+        deepOchre: '#b86b08',
+        antherTip: '#fff5b8',
+        throatShadow: '#8c4b04'
+      };
+
+      const GREEN_TONES = {
+        highlight: '#7cc25a',
+        mid: '#4f9438',
+        deep: '#2f6822',
+        shadow: '#1d4316',
+        budTip: '#a3d977'
+      };
+
+      // DOM References
+      const stageRoot = document.getElementById('stageRoot');
+      const canvas = document.getElementById('bouquetCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const progressBar = document.getElementById('progressBar');
+      const topLeftQuoteText = document.getElementById('topLeftQuoteText');
+
+      const YELLOW_FLOWER_QUOTE = {
+        text: 'Like yellow flowers glowing in the sun, their quiet presence brightens everyone.'
+      };
+
+      let lastRenderedQuoteCount = -1;
+
+      function syncTopLeftQuote(bloomProg) {
+        const revealProg = clamp01((bloomProg - 0.12) / 0.72);
+        const targetCount = Math.floor(revealProg * YELLOW_FLOWER_QUOTE.text.length);
+        if (targetCount !== lastRenderedQuoteCount) {
+          lastRenderedQuoteCount = targetCount;
+          topLeftQuoteText.textContent = YELLOW_FLOWER_QUOTE.text.slice(0, targetCount);
+        }
+      }
+
+      const sideDock = document.getElementById('sideDock');
+      const dockToggleBtn = document.getElementById('dockToggleBtn');
+      const replayBtn = document.getElementById('replayBtn');
+      const breezeBtn = document.getElementById('breezeBtn');
+      const musicBtn = document.getElementById('musicBtn');
+      const audioTrackLabel = document.getElementById('audioTrackLabel');
+      const speedButtons = Array.from(document.querySelectorAll('.speed-btn'));
+      const focusButtons = Array.from(document.querySelectorAll('.focus-item'));
+
+      // High-definition monospace grid metrics (fine cells for crisp stipple + ASCII detail)
+      let viewW = 960;
+      let viewH = 640;
+      let dpr = 1;
+      let cellW = 5.5;
+      let cellH = 9.5;
+      let cols = 160;
+      let rows = 68;
+
+      // Offscreen character grid buffer: each cell holds { ch, color, z, alpha }
+      let grid = [];
+
+      // Animation state
+      const BASE_DURATION_MS = 12500;
+      let elapsedBloomMs = 0;
+      let wallMs = 0;
+      let lastFrameMs = null;
+      let rafId = null;
+
+      let speedMult = 1.0;
+      let breezeOn = true;
+      let focusFilter = 'all';
+
+      // Offline Web Audio API ambient music state (enabled continuously)
+      let audioCtx = null;
+      let masterGain = null;
+      let breezeGain = null;
+      let breezeLfo = null;
+      let musicOn = true;
+      let musicTimerId = null;
+      let musicStep = 0;
+
+      // Soft, airy pentatonic & major-9th nature intervals (B3, C#4, D#4, F#4, G#4, A#4, B4, C#5, D#5, F#5)
+      const AMBIENT_NOTES = [
+        246.94, // B3
+        277.18, // C#4
+        311.13, // D#4
+        369.99, // F#4
+        415.30, // G#4
+        466.16, // A#4
+        493.88, // B4
+        554.37, // C#5
+        622.25, // D#5
+        739.99  // F#5
+      ];
+
+      // Open, peaceful nature chords (root, fifth, major 7th / 9th with no harsh dissonance)
+      const PAD_CHORDS = [
+        [123.47, 185.00, 233.08, 277.18], // Bmaj9 open voicing
+        [185.00, 277.18, 369.99, 415.30], // F#6/add9 meadow chord
+        [207.65, 311.13, 369.99, 493.88], // G#m7/9 tranquil chord
+        [164.81, 246.94, 311.13, 369.99]  // Emaj9 warm evening chord
+      ];
+
+      // Create a gentle, low-pass filtered breeze / soft leaf-rustle bed
+      function ensureNatureBreezeBed() {
+        if (!audioCtx || !masterGain || breezeGain) return;
+        try {
+          const bufferLen = audioCtx.sampleRate * 4;
+          const noiseBuffer = audioCtx.createBuffer(1, bufferLen, audioCtx.sampleRate);
+          const data = noiseBuffer.getChannelData(0);
+          let lastOut = 0;
+          for (let i = 0; i < bufferLen; i++) {
+            const white = Math.random() * 2 - 1;
+            // Soft pink-like smoothing so there is zero hiss
+            data[i] = (lastOut + 0.04 * white) / 1.04;
+            lastOut = data[i];
+            data[i] *= 1.8;
+          }
+
+          const src = audioCtx.createBufferSource();
+          src.buffer = noiseBuffer;
+          src.loop = true;
+
+          const bandpass = audioCtx.createBiquadFilter();
+          bandpass.type = 'bandpass';
+          bandpass.frequency.setValueAtTime(340, audioCtx.currentTime);
+          bandpass.Q.setValueAtTime(0.65, audioCtx.currentTime);
+
+          breezeGain = audioCtx.createGain();
+          breezeGain.gain.setValueAtTime(0.012, audioCtx.currentTime);
+
+          // Slow breathing swell simulating a gentle garden breeze
+          breezeLfo = audioCtx.createOscillator();
+          const lfoDepth = audioCtx.createGain();
+          breezeLfo.type = 'sine';
+          breezeLfo.frequency.setValueAtTime(0.11, audioCtx.currentTime);
+          lfoDepth.gain.setValueAtTime(0.008, audioCtx.currentTime);
+
+          breezeLfo.connect(lfoDepth);
+          lfoDepth.connect(breezeGain.gain);
+
+          src.connect(bandpass);
+          bandpass.connect(breezeGain);
+          breezeGain.connect(masterGain);
+
+          src.start();
+          breezeLfo.start();
+        } catch (err) {
+          console.error('Nature breeze bed error:', err);
+        }
+      }
+
+      // Soft wooden / dewdrop nature pluck with gentle low-pass warmth
+      function playSoftBell(freq, durationSec, peakGain) {
+        if (!audioCtx || !masterGain || !musicOn) return;
+        try {
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const overtone = audioCtx.createOscillator();
+          const toneFilter = audioCtx.createBiquadFilter();
+          const env = audioCtx.createGain();
+          const overEnv = audioCtx.createGain();
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+
+          // Very soft fifth/octave shimmer rather than metallic chime
+          overtone.type = 'sine';
+          overtone.frequency.setValueAtTime(freq * 1.5, now);
+
+          toneFilter.type = 'lowpass';
+          toneFilter.frequency.setValueAtTime(Math.min(1400, freq * 2.4), now);
+          toneFilter.frequency.exponentialRampToValueAtTime(Math.max(220, freq * 0.85), now + durationSec);
+
+          env.gain.setValueAtTime(0.0001, now);
+          env.gain.linearRampToValueAtTime(peakGain * 0.72, now + 0.09);
+          env.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+
+          overEnv.gain.setValueAtTime(0.0001, now);
+          overEnv.gain.linearRampToValueAtTime(peakGain * 0.08, now + 0.06);
+          overEnv.gain.exponentialRampToValueAtTime(0.0001, now + durationSec * 0.5);
+
+          osc.connect(toneFilter);
+          overtone.connect(overEnv);
+          overEnv.connect(toneFilter);
+          toneFilter.connect(env);
+          env.connect(masterGain);
+
+          osc.start(now);
+          overtone.start(now);
+          osc.stop(now + durationSec + 0.06);
+          overtone.stop(now + durationSec + 0.06);
+        } catch (err) {
+          console.error('Nature pluck error:', err);
+        }
+      }
+
+      function playWarmPadChord(chordFreqs, durationSec) {
+        if (!audioCtx || !masterGain || !musicOn) return;
+        try {
+          const now = audioCtx.currentTime;
+          for (let i = 0; i < chordFreqs.length; i++) {
+            const osc = audioCtx.createOscillator();
+            const filter = audioCtx.createBiquadFilter();
+            const env = audioCtx.createGain();
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(chordFreqs[i], now);
+
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(390, now);
+
+            env.gain.setValueAtTime(0.0001, now);
+            env.gain.linearRampToValueAtTime(0.017, now + 1.8);
+            env.gain.linearRampToValueAtTime(0.013, now + durationSec - 1.5);
+            env.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+
+            osc.connect(filter);
+            filter.connect(env);
+            env.connect(masterGain);
+
+            osc.start(now);
+            osc.stop(now + durationSec + 0.1);
+          }
+        } catch (err) {
+          console.error('Warm pad error:', err);
+        }
+      }
+
+      function scheduleAmbientStep() {
+        if (!musicOn) return;
+        const chordIdx = Math.floor(musicStep / 8) % PAD_CHORDS.length;
+        if (musicStep % 8 === 0) {
+          playWarmPadChord(PAD_CHORDS[chordIdx], 8.6);
+        }
+
+        // Unhurried, airy pentatonic nature notes with organic pauses
+        const motif = [0, 3, 5, 4, 6, 3, 2, 4];
+        const notePick = (motif[musicStep % motif.length] + (chordIdx === 1 ? 1 : 0)) % AMBIENT_NOTES.length;
+        if (musicStep % 2 === 0 || musicStep === 5) {
+          playSoftBell(AMBIENT_NOTES[notePick], 3.1, 0.032);
+        }
+
+        musicStep += 1;
+        musicTimerId = window.setTimeout(scheduleAmbientStep, 1120);
+      }
+
+      function stopSynthLoop() {
+        if (musicTimerId !== null) {
+          window.clearTimeout(musicTimerId);
+          musicTimerId = null;
+        }
+        if (audioCtx && masterGain) {
+          try {
+            masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+            masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), audioCtx.currentTime);
+            masterGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.25);
+          } catch (err) {
+            console.error('Gain ramp error:', err);
+          }
+        }
+      }
+
+      function setMusicEnabled(nextState) {
+        try {
+          if (nextState) {
+            musicOn = true;
+            const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextCtor) return;
+
+            if (!audioCtx) {
+              audioCtx = new AudioContextCtor();
+              masterGain = audioCtx.createGain();
+              masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+              masterGain.connect(audioCtx.destination);
+              ensureNatureBreezeBed();
+            }
+
+            if (audioCtx.state === 'suspended') {
+              audioCtx.resume();
+            }
+            ensureNatureBreezeBed();
+
+            masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+            masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), audioCtx.currentTime);
+            masterGain.gain.linearRampToValueAtTime(0.85, audioCtx.currentTime + 0.55);
+
+            if (musicTimerId !== null) {
+              window.clearTimeout(musicTimerId);
+              musicTimerId = null;
+            }
+            scheduleAmbientStep();
+            audioTrackLabel.textContent = 'Nature Ambient: Always On';
+          } else {
+            musicOn = false;
+            stopSynthLoop();
+            audioTrackLabel.textContent = 'Ambient: Paused';
+          }
+
+          musicBtn.setAttribute('aria-pressed', String(musicOn));
+          musicBtn.textContent = musicOn ? 'Music: On' : 'Music: Off';
+        } catch (err) {
+          console.error('Audio toggle error:', err);
+        }
+      }
+
+      function unlockAmbientOnGesture() {
+        if (!musicOn) return;
+        setMusicEnabled(true);
+        if (audioCtx && audioCtx.state === 'running') {
+          window.removeEventListener('pointerdown', unlockAmbientOnGesture);
+          window.removeEventListener('keydown', unlockAmbientOnGesture);
+        }
+      }
+
+      // Deterministic PRNG for consistent stipple & micro-texture
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function clamp01(v) {
+        return v < 0 ? 0 : v > 1 ? 1 : v;
+      }
+
+      function easeOutCubic(t) {
+        const c = clamp01(t);
+        return 1 - Math.pow(1 - c, 3);
+      }
+
+      function easeOutQuint(t) {
+        const c = clamp01(t);
+        return 1 - Math.pow(1 - c, 5);
+      }
+
+      function easeSpringSoft(t) {
+        const c = clamp01(t);
+        const p = 1 - c;
+        return 1 - p * p * p * Math.cos(p * Math.PI * 0.65);
+      }
+
+      // Bouquet gather point near lower-center where stems converge in a dense bundle
+      const GATHER_PT = { x: 0.50, y: 0.85 };
+
+      // Bouquet cone/wrap geometry in normalized stage coordinates (builds bottom-to-top)
+      const WRAP_GEOM = {
+        bottomY: 0.95,
+        waistY: 0.83,
+        topLeft: { x: 0.23, y: 0.65 },
+        topRight: { x: 0.77, y: 0.65 },
+        bottomLeft: { x: 0.43, y: 0.95 },
+        bottomRight: { x: 0.57, y: 0.95 },
+        bowY: 0.84
+      };
+
+      // 16 botanical stems leading to varied yellow flowers + 4 unopened buds with spacious crown spread
+      const STEMS = [
+        // Center & upper hero star lilies
+        { id: 0,  p0: { x: 0.50, y: 0.86 }, p1: { x: 0.50, y: 0.54 }, p2: { x: 0.50, y: 0.23 }, start: 0.00, end: 0.25, phase: 0.1 },
+        { id: 1,  p0: { x: 0.50, y: 0.86 }, p1: { x: 0.35, y: 0.50 }, p2: { x: 0.27, y: 0.21 }, start: 0.02, end: 0.27, phase: 0.8 },
+        { id: 2,  p0: { x: 0.50, y: 0.86 }, p1: { x: 0.65, y: 0.50 }, p2: { x: 0.73, y: 0.21 }, start: 0.03, end: 0.28, phase: 1.5 },
+        // Mid-tier star lilies & garden roses
+        { id: 3,  p0: { x: 0.50, y: 0.86 }, p1: { x: 0.26, y: 0.58 }, p2: { x: 0.17, y: 0.40 }, start: 0.05, end: 0.30, phase: 2.1 },
+        { id: 4,  p0: { x: 0.50, y: 0.86 }, p1: { x: 0.74, y: 0.58 }, p2: { x: 0.83, y: 0.40 }, start: 0.06, end: 0.31, phase: 2.7 },
+        { id: 5,  p0: { x: 0.50, y: 0.86 }, p1: { x: 0.41, y: 0.61 }, p2: { x: 0.38, y: 0.45 }, start: 0.07, end: 0.32, phase: 3.3 },
+        { id: 6,  p0: { x: 0.50, y: 0.86 }, p1: { x: 0.59, y: 0.61 }, p2: { x: 0.62, y: 0.45 }, start: 0.08, end: 0.33, phase: 3.9 },
+        // Golden tulips & daffodils
+        { id: 7,  p0: { x: 0.50, y: 0.86 }, p1: { x: 0.32, y: 0.68 }, p2: { x: 0.23, y: 0.57 }, start: 0.09, end: 0.34, phase: 4.4 },
+        { id: 8,  p0: { x: 0.50, y: 0.86 }, p1: { x: 0.68, y: 0.68 }, p2: { x: 0.77, y: 0.57 }, start: 0.10, end: 0.35, phase: 5.0 },
+        { id: 9,  p0: { x: 0.50, y: 0.86 }, p1: { x: 0.46, y: 0.70 }, p2: { x: 0.48, y: 0.60 }, start: 0.11, end: 0.36, phase: 1.2 },
+        { id: 10, p0: { x: 0.50, y: 0.86 }, p1: { x: 0.56, y: 0.72 }, p2: { x: 0.60, y: 0.63 }, start: 0.12, end: 0.37, phase: 2.0 },
+        // Sunlit daisies & lower blooms
+        { id: 11, p0: { x: 0.50, y: 0.86 }, p1: { x: 0.22, y: 0.74 }, p2: { x: 0.14, y: 0.67 }, start: 0.12, end: 0.38, phase: 3.1 },
+        { id: 12, p0: { x: 0.50, y: 0.86 }, p1: { x: 0.78, y: 0.74 }, p2: { x: 0.86, y: 0.67 }, start: 0.13, end: 0.39, phase: 4.1 },
+        { id: 13, p0: { x: 0.50, y: 0.86 }, p1: { x: 0.37, y: 0.77 }, p2: { x: 0.34, y: 0.71 }, start: 0.14, end: 0.40, phase: 5.4 },
+        { id: 14, p0: { x: 0.50, y: 0.86 }, p1: { x: 0.42, y: 0.41 }, p2: { x: 0.41, y: 0.14 }, start: 0.04, end: 0.29, phase: 0.5 },
+        { id: 15, p0: { x: 0.50, y: 0.86 }, p1: { x: 0.58, y: 0.41 }, p2: { x: 0.59, y: 0.14 }, start: 0.05, end: 0.30, phase: 1.8 }
+      ];
+
+      // Unopened botanical buds nestled along outer/upper sprigs
+      const BUDS = [
+        { stemId: 1, t: 0.68, side: -1, start: 0.22, seed: 401 },
+        { stemId: 2, t: 0.68, side: 1,  start: 0.24, seed: 402 },
+        { stemId: 3, t: 0.62, side: -1, start: 0.26, seed: 403 },
+        { stemId: 4, t: 0.62, side: 1,  start: 0.28, seed: 404 }
+      ];
+
+      // Lanceolate foliage leaves with midrib & curved blade
+      const LEAVES = [
+        { stemId: 0,  t: 0.46, side: -1, len: 18, width: 3.4, curve: -0.35, start: 0.12, seed: 501 },
+        { stemId: 0,  t: 0.62, side: 1,  len: 17, width: 3.2, curve: 0.32,  start: 0.15, seed: 502 },
+        { stemId: 1,  t: 0.50, side: -1, len: 19, width: 3.5, curve: -0.45, start: 0.14, seed: 503 },
+        { stemId: 2,  t: 0.50, side: 1,  len: 19, width: 3.5, curve: 0.45,  start: 0.15, seed: 504 },
+        { stemId: 3,  t: 0.52, side: -1, len: 18, width: 3.3, curve: -0.50, start: 0.17, seed: 505 },
+        { stemId: 4,  t: 0.52, side: 1,  len: 18, width: 3.3, curve: 0.50,  start: 0.18, seed: 506 },
+        { stemId: 5,  t: 0.45, side: -1, len: 15, width: 2.9, curve: -0.30, start: 0.19, seed: 507 },
+        { stemId: 6,  t: 0.45, side: 1,  len: 15, width: 2.9, curve: 0.30,  start: 0.20, seed: 508 },
+        { stemId: 7,  t: 0.48, side: -1, len: 16, width: 3.0, curve: -0.42, start: 0.21, seed: 509 },
+        { stemId: 8,  t: 0.48, side: 1,  len: 16, width: 3.0, curve: 0.42,  start: 0.22, seed: 510 },
+        { stemId: 11, t: 0.44, side: -1, len: 15, width: 2.8, curve: -0.48, start: 0.23, seed: 511 },
+        { stemId: 12, t: 0.44, side: 1,  len: 15, width: 2.8, curve: 0.48,  start: 0.24, seed: 512 },
+        { stemId: 14, t: 0.58, side: -1, len: 14, width: 2.6, curve: -0.35, start: 0.16, seed: 513 },
+        { stemId: 15, t: 0.58, side: 1,  len: 14, width: 2.6, curve: 0.35,  start: 0.17, seed: 514 }
+      ];
+
+      // 16 detailed yellow flower heads ordered back-to-front by zDepth so overlaps look natural
+      // Types: 'star_lily' (6), 'golden_tulip' (4), 'garden_rose' (3), 'daisy' (3)
+      const FLOWERS = [
+        // Back/upper star lilies & daisies
+        { stemId: 14, type: 'daisy',        radiusCols: 9.8,  zDepth: 22, tilt: -0.22, start: 0.22, end: 0.62, seed: 701 },
+        { stemId: 15, type: 'daisy',        radiusCols: 9.8,  zDepth: 23, tilt: 0.22,  start: 0.24, end: 0.64, seed: 702 },
+        { stemId: 1,  type: 'star_lily',    radiusCols: 13.0, zDepth: 26, tilt: -0.28, start: 0.20, end: 0.62, seed: 703 },
+        { stemId: 2,  type: 'star_lily',    radiusCols: 13.0, zDepth: 27, tilt: 0.28,  start: 0.22, end: 0.64, seed: 704 },
+        // Hero center star lily
+        { stemId: 0,  type: 'star_lily',    radiusCols: 14.8, zDepth: 34, tilt: -0.04, start: 0.18, end: 0.60, seed: 705 },
+        // Mid-tier star lilies & garden roses
+        { stemId: 3,  type: 'star_lily',    radiusCols: 12.2, zDepth: 29, tilt: -0.38, start: 0.25, end: 0.68, seed: 706 },
+        { stemId: 4,  type: 'star_lily',    radiusCols: 12.2, zDepth: 30, tilt: 0.38,  start: 0.27, end: 0.70, seed: 707 },
+        { stemId: 5,  type: 'garden_rose',  radiusCols: 11.0, zDepth: 35, tilt: -0.10, start: 0.29, end: 0.72, seed: 708 },
+        { stemId: 6,  type: 'garden_rose',  radiusCols: 11.0, zDepth: 36, tilt: 0.12,  start: 0.31, end: 0.74, seed: 709 },
+        // Golden tulips
+        { stemId: 7,  type: 'golden_tulip', radiusCols: 9.8,  zDepth: 32, tilt: -0.32, start: 0.32, end: 0.76, seed: 710 },
+        { stemId: 8,  type: 'golden_tulip', radiusCols: 9.8,  zDepth: 33, tilt: 0.32,  start: 0.34, end: 0.78, seed: 711 },
+        { stemId: 9,  type: 'golden_tulip', radiusCols: 10.4, zDepth: 38, tilt: -0.05, start: 0.36, end: 0.80, seed: 712 },
+        { stemId: 10, type: 'golden_tulip', radiusCols: 9.4,  zDepth: 37, tilt: 0.20,  start: 0.38, end: 0.82, seed: 713 },
+        // Foreground garden rose & daisies
+        { stemId: 11, type: 'daisy',        radiusCols: 9.0,  zDepth: 31, tilt: -0.40, start: 0.35, end: 0.79, seed: 714 },
+        { stemId: 12, type: 'star_lily',    radiusCols: 11.2, zDepth: 32, tilt: 0.36,  start: 0.37, end: 0.81, seed: 715 },
+        { stemId: 13, type: 'garden_rose',  radiusCols: 10.2, zDepth: 39, tilt: -0.14, start: 0.40, end: 0.85, seed: 716 }
+      ];
+
+      // Subtle ambient stipple motes in dark void
+      const AMBIENT_MOTES = Array.from({ length: 64 }, (_, i) => {
+        const rng = mulberry32(1200 + i * 31);
+        return {
+          nx: 0.04 + rng() * 0.92,
+          ny: 0.05 + rng() * 0.88,
+          ch: rng() > 0.65 ? '+' : rng() > 0.3 ? '.' : '`',
+          color: rng() > 0.25 ? YELLOW_TONES.paleGold : GREEN_TONES.highlight,
+          alpha: 0.12 + rng() * 0.22,
+          phase: rng() * Math.PI * 2
+        };
+      });
+
+      // Quadratic Bezier point & unit tangent in normalized coordinates
+      function bezierPoint(p0, p1, p2, t) {
+        const u = 1 - t;
+        const x = u * u * p0.x + 2 * u * t * p1.x + t * t * p2.x;
+        const y = u * u * p0.y + 2 * u * t * p1.y + t * t * p2.y;
+        const tx = 2 * u * (p1.x - p0.x) + 2 * t * (p2.x - p1.x);
+        const ty = 2 * u * (p1.y - p0.y) + 2 * t * (p2.y - p1.y);
+        const len = Math.hypot(tx, ty) || 1;
+        return { x, y, tx: tx / len, ty: ty / len, angle: Math.atan2(ty, tx) };
+      }
+
+      // Organic breeze horizontal offset (in column units) along a stem
+      function stemSwayCols(stem, t, timeSec) {
+        if (!breezeOn) return 0;
+        const tipWeight = Math.pow(clamp01(t), 1.45);
+        const wave =
+          Math.sin(timeSec * 1.25 + stem.phase) * 0.72 +
+          Math.sin(timeSec * 2.05 + stem.phase * 1.4) * 0.28;
+        return wave * tipWeight * (cols * 0.014);
+      }
+
+      // Allocate fine character buffer
+      function allocateGrid() {
+        grid = new Array(rows);
+        for (let r = 0; r < rows; r++) {
+          const rowArr = new Array(cols);
+          for (let c = 0; c < cols; c++) {
+            rowArr[c] = null;
+          }
+          grid[r] = rowArr;
+        }
+      }
+
+      // Write character into grid if higher z-index
+      function putCell(cFloat, rFloat, ch, color, z, alpha = 1) {
+        const c = Math.round(cFloat);
+        const r = Math.round(rFloat);
+        if (c < 0 || c >= cols || r < 0 || r >= rows) return;
+        const cur = grid[r][c];
+        if (!cur || z >= cur.z) {
+          grid[r][c] = { ch, color, z, alpha };
+        }
+      }
+
+      // Compute high-definition fine grid dimensions from container size
+      function resizeStage() {
+        try {
+          const rect = canvas.getBoundingClientRect();
+          viewW = Math.max(300, Math.floor(rect.width || window.innerWidth || 960));
+          viewH = Math.max(300, Math.floor(rect.height || window.innerHeight || 640));
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+          canvas.width = Math.floor(viewW * dpr);
+          canvas.height = Math.floor(viewH * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          // Fine monospace grid target (~115 cols on mobile, ~175 cols on desktop)
+          const targetCols = viewW < 520 ? 136 : viewW < 920 ? 188 : 232;
+          cellW = viewW / targetCols;
+          const fontSize = Math.max(6.4, Math.min(9.8, cellW * 1.54));
+          cellH = fontSize * 1.10;
+
+          cols = Math.max(56, Math.floor(viewW / cellW));
+          rows = Math.max(36, Math.floor(viewH / cellH));
+
+          cellW = viewW / cols;
+          cellH = viewH / rows;
+
+          ctx.font = `600 ${fontSize.toFixed(1)}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+        } catch (err) {
+          console.error('Stage resize failed:', err);
+        }
+      }
+
+      // Aspect ratio factor so circular/radial flower math looks well-proportioned in character cells
+      function aspectRowScale() {
+        return (cellW / Math.max(1, cellH)) * 1.08;
+      }
+
+      // Render subtle stipple motes in background void
+      function drawAmbientMotes(bloomProg, timeSec) {
+        const reveal = clamp01(bloomProg * 2.0);
+        for (let i = 0; i < AMBIENT_MOTES.length; i++) {
+          const m = AMBIENT_MOTES[i];
+          const pulse = 0.5 + 0.5 * Math.sin(timeSec * 1.6 + m.phase);
+          const sway = breezeOn ? Math.sin(timeSec * 0.7 + m.phase) * 0.8 : 0;
+          const c = Math.round(m.nx * cols + sway);
+          const r = Math.round(m.ny * rows);
+          if (c < 0 || c >= cols || r < 0 || r >= rows) continue;
+
+          ctx.save();
+          ctx.globalAlpha = m.alpha * pulse * reveal;
+          ctx.fillStyle = m.color;
+          ctx.fillText(m.ch, (c + 0.5) * cellW, (r + 0.5) * cellH);
+          ctx.restore();
+        }
+      }
+
+      // Plot curved botanical stems with multi-strand stipple & edge shading
+      // Grows strictly from bottom (p0) upward toward top (p2)
+      function plotStems(bloomProg, timeSec) {
+        const rScale = aspectRowScale();
+        for (let i = 0; i < STEMS.length; i++) {
+          const s = STEMS[i];
+          const g = easeOutCubic((bloomProg - s.start) / Math.max(0.01, s.end - s.start));
+          if (g <= 0.005) continue;
+
+          const dimFactor = focusFilter === 'all' ? 1.0 : 0.45;
+          const steps = 64;
+          const maxK = Math.max(2, Math.floor(steps * g));
+
+          for (let k = 0; k <= maxK; k++) {
+            const t = (k / steps) * g;
+            const pt = bezierPoint(s.p0, s.p1, s.p2, t);
+            const col = pt.x * cols + stemSwayCols(s, t, timeSec);
+            const row = pt.y * rows;
+
+            // Normal perpendicular to stem
+            const nx = -pt.ty;
+            const ny = pt.tx;
+
+            let midChar = '|';
+            if (Math.abs(pt.ty) < 0.42) {
+              midChar = pt.tx >= 0 ? '/' : '\\';
+            } else if (pt.tx > 0.24) {
+              midChar = '/';
+            } else if (pt.tx < -0.24) {
+              midChar = '\\';
+            }
+
+            const baseColTone = t > 0.7 ? GREEN_TONES.highlight : t > 0.35 ? GREEN_TONES.mid : GREEN_TONES.deep;
+            putCell(col, row, midChar, baseColTone, 10, dimFactor);
+
+            // Thicker stem base near bouquet gather point, tapering gently toward flower
+            const halfThick = (1.35 * (1 - t * 0.55));
+            if (halfThick > 0.55) {
+              putCell(col + nx * halfThick * 0.7, row + ny * halfThick * 0.7 * rScale, ':', GREEN_TONES.highlight, 9, dimFactor * 0.85);
+              putCell(col - nx * halfThick * 0.7, row - ny * halfThick * 0.7 * rScale, '.', GREEN_TONES.shadow, 9, dimFactor * 0.85);
+            }
+          }
+        }
+      }
+
+      // Helper: compute vertical elevation (0 = bottom tie, 1 = highest bloom) for bottom-to-top ordering
+      function getBottomToTopElevation(row) {
+        const tieRow = GATHER_PT.y * rows;
+        const topRow = rows * 0.14;
+        return clamp01((tieRow - row) / Math.max(1, tieRow - topRow));
+      }
+
+      // Helper: compute bottom-to-top build factor for a feature at canvas row `row`
+      function getBottomToTopProgress(bloomProg, row, span = 0.22) {
+        const elev = getBottomToTopElevation(row);
+        // Bottom tie starts earliest (~0.02), then sweeps upward smoothly to the highest petals (~0.94)
+        const startAt = 0.02 + elev * 0.68;
+        return easeOutCubic((bloomProg - startAt) / span);
+      }
+
+      // Plot pointed lanceolate leaves from base outward/upward as the stem & height climb
+      function plotLeaves(bloomProg, timeSec) {
+        const rScale = aspectRowScale();
+        const dimFactor = focusFilter === 'all' ? 1.0 : 0.42;
+
+        for (let i = 0; i < LEAVES.length; i++) {
+          const lf = LEAVES[i];
+          const stem = STEMS[lf.stemId];
+          if (!stem) continue;
+
+          const stemG = easeOutCubic((bloomProg - stem.start) / Math.max(0.01, stem.end - stem.start));
+          if (stemG < lf.t) continue;
+
+          const anchor = bezierPoint(stem.p0, stem.p1, stem.p2, lf.t);
+          const baseCol = anchor.x * cols + stemSwayCols(stem, lf.t, timeSec);
+          const baseRow = anchor.y * rows;
+
+          const leafG = getBottomToTopProgress(bloomProg, baseRow, 0.18);
+          if (leafG <= 0.01) continue;
+
+          const swayAngle = breezeOn ? Math.sin(timeSec * 1.7 + lf.seed) * 0.06 : 0;
+          const baseAng = anchor.angle + lf.side * 0.78 + swayAngle;
+          const rng = mulberry32(lf.seed);
+
+          const len = lf.len * leafG;
+          const alongSteps = Math.max(4, Math.ceil(len * 1.6));
+
+          for (let aStep = 0; aStep <= alongSteps; aStep++) {
+            const u = aStep / alongSteps;
+            const curvedAng = baseAng + lf.curve * u * u;
+            const dx = Math.cos(curvedAng);
+            const dy = Math.sin(curvedAng);
+            const px = -dy;
+            const py = dx;
+
+            const dist = u * len;
+            const midC = baseCol + dx * dist;
+            const midR = baseRow + dy * dist * rScale;
+
+            // Lanceolate leaf width profile: narrow base, widest ~38% along, pointed tip
+            const widthEnv = Math.pow(Math.sin(Math.pow(u, 0.78) * Math.PI), 0.85) * lf.width * leafG;
+
+            // Midrib vein
+            const veinChar = u > 0.86 ? '^' : Math.abs(dy) < 0.4 ? '-' : dx >= 0 ? '/' : '\\';
+            putCell(midC, midR, veinChar, GREEN_TONES.highlight, 14, dimFactor);
+
+            // Stippled & edged leaf blade across half-width
+            const wSteps = Math.max(1, Math.ceil(widthEnv * 1.6));
+            for (let wStep = 1; wStep <= wSteps; wStep++) {
+              const v = wStep / wSteps; // 0..1 from midrib to edge
+              const offset = v * widthEnv;
+              const isEdge = v > 0.78;
+              const ch = isEdge
+                ? (rng() > 0.5 ? ':' : '.')
+                : PETAL_RAMP[Math.min(PETAL_RAMP.length - 1, Math.floor((1 - v * 0.65) * 6))];
+              const colTone = isEdge ? GREEN_TONES.deep : v < 0.35 ? GREEN_TONES.mid : GREEN_TONES.highlight;
+
+              putCell(midC + px * offset, midR + py * offset * rScale, ch, colTone, 13, dimFactor * (isEdge ? 0.78 : 0.95));
+              putCell(midC - px * offset, midR - py * offset * rScale, ch, GREEN_TONES.deep, 13, dimFactor * (isEdge ? 0.72 : 0.9));
+            }
+          }
+        }
+      }
+
+      // Plot unopened botanical buds strictly after stem reaches bud node & bottom-to-top wave arrives
+      function plotBuds(bloomProg, timeSec) {
+        const rScale = aspectRowScale();
+        const dimFactor = focusFilter === 'all' ? 1.0 : 0.45;
+
+        for (let i = 0; i < BUDS.length; i++) {
+          const b = BUDS[i];
+          const stem = STEMS[b.stemId];
+          if (!stem) continue;
+
+          const stemG = easeOutCubic((bloomProg - stem.start) / Math.max(0.01, stem.end - stem.start));
+          if (stemG < b.t) continue;
+
+          const pt = bezierPoint(stem.p0, stem.p1, stem.p2, b.t);
+          const cx = pt.x * cols + stemSwayCols(stem, b.t, timeSec) + b.side * 2.2;
+          const cy = pt.y * rows;
+
+          const budG = getBottomToTopProgress(bloomProg, cy, 0.18);
+          if (budG <= 0.01) continue;
+
+          const drawCy = cy - 1.2 * budG;
+          const rng = mulberry32(b.seed);
+
+          // Teardrop bud with golden tip peeking out of green calyx
+          for (let dr = -4; dr <= 3; dr++) {
+            for (let dc = -3; dc <= 3; dc++) {
+              const normR = Math.hypot(dc / 2.2, dr / 3.4);
+              if (normR <= budG) {
+                const isTip = dr < -1.2;
+                const ch = isTip
+                  ? STIPPLE_RAMP[Math.min(STIPPLE_RAMP.length - 1, Math.floor((1 - normR * 0.5) * 10) + 2)]
+                  : (rng() > 0.5 ? '+' : ':');
+                const col = isTip
+                  ? (rng() > 0.4 ? YELLOW_TONES.sunGold : YELLOW_TONES.paleGold)
+                  : (dr > 1 ? GREEN_TONES.deep : GREEN_TONES.mid);
+                putCell(cx + dc, drawCy + dr * rScale * 0.75, ch, col, 21, dimFactor);
+              }
+            }
+          }
+        }
+      }
+
+      // Variety A: 6-Petaled Star Lily with reflexed tepals, central midribs & arching stamens
+      function plotStarLily(fl, cx, cy, openFactor, dimFactor, timeSec, rng) {
+        const rScale = aspectRowScale();
+        const maxR = fl.radiusCols * openFactor;
+        const swayTilt = breezeOn ? Math.sin(timeSec * 1.4 + fl.seed) * 0.045 : 0;
+        const baseRot = fl.tilt + swayTilt;
+
+        // 6 reflexed star-lily tepals
+        for (let p = 0; p < 6; p++) {
+          const ang = baseRot + (p * Math.PI * 2) / 6;
+          const dx = Math.cos(ang);
+          const dy = Math.sin(ang);
+          const px = -dy;
+          const py = dx;
+
+          const steps = Math.max(8, Math.ceil(maxR * 2.1));
+          for (let s = 1; s <= steps; s++) {
+            const u = s / steps; // 0 (throat) -> 1 (pointed tepal tip)
+            // Tepal silhouette: narrow throat, broad middle, pointed tip with slight reflex curl
+            const tepalHalfW = Math.sin(Math.pow(u, 0.72) * Math.PI) * (maxR * 0.26) * (0.4 + 0.6 * openFactor);
+            const radialDist = u * maxR;
+
+            const ribC = cx + dx * radialDist;
+            const ribR = cy + dy * radialDist * rScale;
+
+            // Central midrib / stripe along each lily tepal
+            const ribChar = Math.abs(dx) > Math.abs(dy) ? '=' : '|';
+            const ribColor = u < 0.35 ? YELLOW_TONES.warmAmber : u < 0.75 ? YELLOW_TONES.paleGold : YELLOW_TONES.creamHighlight;
+            putCell(ribC, ribR, ribChar, ribColor, fl.zDepth + 2, dimFactor);
+
+            // Stippled tepal blade across width + crisp petal edge outline
+            const wCount = Math.max(1, Math.ceil(tepalHalfW * 2.0));
+            for (let w = 1; w <= wCount; w++) {
+              const v = w / wCount; // 0 (midrib) -> 1 (tepal margin)
+              const lat = v * tepalHalfW;
+              const isOutline = v > 0.88;
+              const edgeFade = v > 0.78;
+
+              // Warm shadow near inner throat and outer margins, bright gold in sunlit middle
+              let tone = YELLOW_TONES.sunGold;
+              if (u < 0.25) {
+                tone = YELLOW_TONES.deepOchre;
+              } else if (isOutline) {
+                tone = YELLOW_TONES.paleGold;
+              } else if (edgeFade) {
+                tone = YELLOW_TONES.warmAmber;
+              } else if (u > 0.62 && v < 0.52) {
+                tone = YELLOW_TONES.creamHighlight;
+              } else if (rng() > 0.55) {
+                tone = YELLOW_TONES.paleGold;
+              }
+
+              const rampIdx = Math.max(
+                0,
+                Math.min(
+                  STIPPLE_RAMP.length - 1,
+                  Math.floor((1 - v * 0.48) * (STIPPLE_RAMP.length - 1))
+                )
+              );
+              const ch = isOutline
+                ? (u > 0.85 ? '^' : rng() > 0.5 ? ')' : '(')
+                : edgeFade
+                  ? (rng() > 0.5 ? ':' : '+')
+                  : STIPPLE_RAMP[rampIdx];
+
+              putCell(ribC + px * lat, ribR + py * lat * rScale, ch, tone, fl.zDepth + (isOutline ? 2 : 1), dimFactor * (edgeFade ? 0.88 : 0.99));
+              putCell(ribC - px * lat, ribR - py * lat * rScale, ch, tone, fl.zDepth + (isOutline ? 2 : 1), dimFactor * (edgeFade ? 0.85 : 0.97));
+            }
+          }
+        }
+
+        // Central lily throat & 6 radiating stamen filaments + anthers
+        if (openFactor > 0.18) {
+          putCell(cx, cy, '@', YELLOW_TONES.throatShadow, fl.zDepth + 5, dimFactor);
+          const stamenLen = maxR * 0.46 * openFactor;
+          for (let st = 0; st < 6; st++) {
+            const stAng = baseRot + Math.PI / 6 + (st * Math.PI * 2) / 6;
+            const sdx = Math.cos(stAng);
+            const sdy = Math.sin(stAng);
+            const stSteps = Math.max(3, Math.ceil(stamenLen * 1.3));
+            for (let k = 1; k <= stSteps; k++) {
+              const f = k / stSteps;
+              const sc = cx + sdx * f * stamenLen;
+              const sr = cy + sdy * f * stamenLen * rScale;
+              if (k < stSteps) {
+                putCell(sc, sr, STAMEN_RAMP[k % STAMEN_RAMP.length], YELLOW_TONES.paleGold, fl.zDepth + 4, dimFactor);
+              } else {
+                // Anther pollen tip
+                putCell(sc, sr, '*', YELLOW_TONES.antherTip, fl.zDepth + 6, dimFactor);
+              }
+            }
+          }
+        }
+      }
+
+      // Variety B: Cupped Golden Tulip / Daffodil with overlapping chalice petals & inner cup
+      function plotGoldenTulip(fl, cx, cy, openFactor, dimFactor, timeSec, rng) {
+        const rScale = aspectRowScale();
+        const maxR = fl.radiusCols * openFactor;
+        const swayTilt = breezeOn ? Math.sin(timeSec * 1.5 + fl.seed) * 0.05 : 0;
+        const rot = fl.tilt + swayTilt;
+
+        // Cupped chalice body (slightly taller vertically than wide)
+        const rx = maxR * 0.78;
+        const ry = maxR * 0.94 * rScale;
+
+        const rSteps = Math.max(7, Math.ceil(maxR * 1.8));
+        for (let rIdx = 1; rIdx <= rSteps; rIdx++) {
+          const u = rIdx / rSteps; // 0 (center) -> 1 (outer chalice rim)
+          const circSteps = Math.max(24, Math.floor(2 * Math.PI * u * maxR * 1.75));
+
+          for (let cIdx = 0; cIdx < circSteps; cIdx++) {
+            const theta = rot + (cIdx * Math.PI * 2) / circSteps;
+            // Subtle 6-petal chalice undulation
+            const lobe = 1 + 0.16 * Math.cos(6 * (theta - rot));
+            const px = cx + Math.cos(theta) * u * rx * lobe;
+            const py = cy + Math.sin(theta) * u * ry * lobe;
+
+            // Crease lines between tulip petals
+            const petalPhase = Math.abs(Math.sin(3 * (theta - rot)));
+            const isCrease = petalPhase < 0.13 && u > 0.22;
+            const isRim = u > 0.90;
+
+            let tone = YELLOW_TONES.sunGold;
+            if (u < 0.30) {
+              tone = YELLOW_TONES.warmAmber;
+            } else if (isCrease) {
+              tone = YELLOW_TONES.deepOchre;
+            } else if (isRim) {
+              tone = YELLOW_TONES.creamHighlight;
+            } else if (Math.cos(theta - 0.7) > 0.35 && u > 0.45) {
+              tone = YELLOW_TONES.creamHighlight;
+            } else if (rng() > 0.52) {
+              tone = YELLOW_TONES.paleGold;
+            }
+
+            const rampIdx = Math.min(
+              STIPPLE_RAMP.length - 1,
+              Math.max(2, Math.floor((0.42 + u * 0.55) * STIPPLE_RAMP.length))
+            );
+            const ch = isRim ? '~' : isCrease ? '|' : STIPPLE_RAMP[rampIdx];
+            putCell(px, py, ch, tone, fl.zDepth + (isRim ? 3 : u > 0.7 ? 2 : 1), dimFactor);
+          }
+        }
+
+        // Inner cup heart
+        if (openFactor > 0.2) {
+          putCell(cx, cy, '@', YELLOW_TONES.warmAmber, fl.zDepth + 4, dimFactor);
+          putCell(cx + 0.8, cy, '+', YELLOW_TONES.creamHighlight, fl.zDepth + 4, dimFactor);
+          putCell(cx - 0.8, cy, '+', YELLOW_TONES.paleGold, fl.zDepth + 4, dimFactor);
+          putCell(cx, cy - 0.8 * rScale, '*', YELLOW_TONES.antherTip, fl.zDepth + 4, dimFactor);
+        }
+      }
+
+      // Variety C: Multi-Layered Golden Garden Rose with concentric spiral petals
+      function plotGardenRose(fl, cx, cy, openFactor, dimFactor, timeSec, rng) {
+        const rScale = aspectRowScale();
+        const maxR = fl.radiusCols * openFactor;
+        const swayTilt = breezeOn ? Math.sin(timeSec * 1.3 + fl.seed) * 0.04 : 0;
+        const rot = fl.tilt + swayTilt;
+
+        // Concentric petal rings from outer guard petals to tight inner heart
+        const rings = 6;
+        for (let ring = rings; ring >= 1; ring--) {
+          const ringFrac = ring / rings;
+          const rCols = maxR * ringFrac;
+          const rRows = maxR * ringFrac * rScale * 0.92;
+          const petalsInRing = 5 + ring * 2;
+
+          for (let p = 0; p < petalsInRing; p++) {
+            const pAng = rot + ring * 0.65 + (p * Math.PI * 2) / petalsInRing;
+            const px = cx + Math.cos(pAng) * rCols;
+            const py = cy + Math.sin(pAng) * rRows;
+
+            // Small curved petal cluster around each petal anchor
+            const subSteps = Math.max(3, Math.ceil(ringFrac * 6.0));
+            for (let k = -subSteps; k <= subSteps; k++) {
+              const frac = k / Math.max(1, subSteps);
+              const tangX = -Math.sin(pAng);
+              const tangY = Math.cos(pAng) * rScale * 0.92;
+              const curl = (1 - frac * frac) * 1.35;
+
+              const sc = px + tangX * frac * (2.0 + ringFrac * 1.8) - Math.cos(pAng) * curl * 0.55;
+              const sr = py + tangY * frac * (2.0 + ringFrac * 1.8) - Math.sin(pAng) * curl * rScale * 0.55;
+
+              const isRim = Math.abs(frac) > 0.72;
+              const tone =
+                ring <= 2
+                  ? (isRim ? YELLOW_TONES.paleGold : YELLOW_TONES.warmAmber)
+                  : (isRim ? YELLOW_TONES.creamHighlight : ring === 4 ? YELLOW_TONES.sunGold : YELLOW_TONES.richYellow);
+
+              const ch = isRim
+                ? (rng() > 0.5 ? ')' : '(')
+                : PETAL_RAMP[Math.min(PETAL_RAMP.length - 1, Math.floor((1 - Math.abs(frac) * 0.45) * 7))];
+
+              putCell(sc, sr, ch, tone, fl.zDepth + (rings - ring) + 1, dimFactor);
+            }
+          }
+        }
+
+        if (openFactor > 0.2) {
+          putCell(cx, cy, '@', YELLOW_TONES.warmAmber, fl.zDepth + rings + 3, dimFactor);
+        }
+      }
+
+      // Variety D: Sunlit Daisy / Chamomile with fine radiating petals & textured golden button
+      function plotDaisy(fl, cx, cy, openFactor, dimFactor, timeSec, rng) {
+        const rScale = aspectRowScale();
+        const maxR = fl.radiusCols * openFactor;
+        const spin = breezeOn ? Math.sin(timeSec * 1.1 + fl.seed) * 0.08 : 0;
+        const petalCount = 20;
+        const discR = maxR * 0.26;
+
+        for (let p = 0; p < petalCount; p++) {
+          const ang = fl.tilt + spin + (p * Math.PI * 2) / petalCount;
+          const dx = Math.cos(ang);
+          const dy = Math.sin(ang);
+          const px = -dy;
+          const py = dx;
+
+          const len = Math.max(2, maxR - discR);
+          const steps = Math.max(5, Math.ceil(len * 1.9));
+
+          for (let s = 0; s <= steps; s++) {
+            const u = s / steps;
+            const dist = discR + u * len;
+            const halfW = Math.sin(u * Math.PI) * 1.15 * openFactor;
+
+            const pc = cx + dx * dist;
+            const pr = cy + dy * dist * rScale;
+
+            const tone = u > 0.65 ? YELLOW_TONES.creamHighlight : u > 0.25 ? YELLOW_TONES.paleGold : YELLOW_TONES.sunGold;
+            const ch = u > 0.88 ? '*' : u > 0.45 ? '=' : '+';
+            putCell(pc, pr, ch, tone, fl.zDepth + 1, dimFactor);
+
+            if (halfW >= 0.45) {
+              putCell(pc + px * halfW * 0.7, pr + py * halfW * 0.7 * rScale, ':', YELLOW_TONES.paleGold, fl.zDepth, dimFactor * 0.9);
+              putCell(pc - px * halfW * 0.7, pr - py * halfW * 0.7 * rScale, ':', YELLOW_TONES.sunGold, fl.zDepth, dimFactor * 0.9);
+            }
+          }
+        }
+
+        // Stippled dome button center
+        if (openFactor > 0.18) {
+          const dSteps = Math.max(3, Math.ceil(discR * 1.7));
+          for (let dr = -dSteps; dr <= dSteps; dr++) {
+            for (let dc = -dSteps; dc <= dSteps; dc++) {
+              const norm = Math.hypot(dc / Math.max(1, dSteps), dr / Math.max(1, dSteps));
+              if (norm <= 1.0) {
+                const col = norm < 0.45 ? YELLOW_TONES.warmAmber : norm < 0.8 ? YELLOW_TONES.richYellow : YELLOW_TONES.deepOchre;
+                const ch = norm < 0.35 ? '@' : rng() > 0.5 ? '#' : '%';
+                putCell(cx + dc, cy + dr * rScale * 0.85, ch, col, fl.zDepth + 4, dimFactor);
+              }
+            }
+          }
+        }
+      }
+
+      // Render all flower heads from lower blooms upward to upper blooms
+      function plotFlowers(bloomProg, timeSec) {
+        const sorted = FLOWERS.slice().sort((a, b) => a.zDepth - b.zDepth);
+
+        for (let i = 0; i < sorted.length; i++) {
+          const fl = sorted[i];
+          const stem = STEMS[fl.stemId];
+          const stemG = easeOutCubic((bloomProg - stem.start) / Math.max(0.01, stem.end - stem.start));
+          if (stemG < 0.96) continue;
+
+          const tip = bezierPoint(stem.p0, stem.p1, stem.p2, 1);
+          const cx = tip.x * cols + stemSwayCols(stem, 1, timeSec);
+          const cy = tip.y * rows;
+
+          const openFactor = getBottomToTopProgress(bloomProg, cy, 0.24);
+          if (openFactor <= 0.004) continue;
+
+          const isMatch = focusFilter === 'all' || focusFilter === fl.type;
+          const dimFactor = isMatch ? 1.0 : 0.22;
+          const zBoost = isMatch ? 0 : -12;
+          const rng = mulberry32(fl.seed);
+
+          const adaptedFl = {
+            type: fl.type,
+            radiusCols: fl.radiusCols,
+            zDepth: fl.zDepth + zBoost,
+            tilt: fl.tilt,
+            seed: fl.seed
+          };
+
+          if (fl.type === 'golden_tulip') {
+            plotGoldenTulip(adaptedFl, cx, cy, openFactor, dimFactor, timeSec, rng);
+          } else if (fl.type === 'garden_rose') {
+            plotGardenRose(adaptedFl, cx, cy, openFactor, dimFactor, timeSec, rng);
+          } else if (fl.type === 'daisy') {
+            plotDaisy(adaptedFl, cx, cy, openFactor, dimFactor, timeSec, rng);
+          } else {
+            plotStarLily(adaptedFl, cx, cy, openFactor, dimFactor, timeSec, rng);
+          }
+        }
+      }
+
+      // Plot gathered bouquet stem collar & delicate botanical tie first at the bottom
+      function plotBouquetTie(bloomProg, timeSec) {
+        const tieProg = easeOutCubic((bloomProg - 0.01) / 0.16);
+        if (tieProg <= 0.01) return;
+
+        const rScale = aspectRowScale();
+        const cx = GATHER_PT.x * cols + (breezeOn ? Math.sin(timeSec * 1.1) * 0.45 : 0);
+        const cy = GATHER_PT.y * rows;
+        const halfW = 5.2 * tieProg;
+        const dimFactor = focusFilter === 'all' ? 1.0 : 0.45;
+
+        for (let dx = -Math.ceil(halfW); dx <= Math.ceil(halfW); dx++) {
+          const u = Math.abs(dx) / Math.max(1, halfW);
+          if (u <= 1) {
+            const ch = u < 0.25 ? '@' : u < 0.7 ? '=' : '~';
+            const tone = u < 0.4 ? YELLOW_TONES.creamHighlight : YELLOW_TONES.sunGold;
+            putCell(cx + dx, cy, ch, tone, 18, dimFactor);
+          }
+        }
+
+        // Delicate ribbon tails curving downward
+        const tailLen = 5.5 * tieProg;
+        for (let tStep = 1; tStep <= Math.ceil(tailLen); tStep++) {
+          const f = tStep / Math.max(1, tailLen);
+          putCell(cx - 2.2 - f * 2.4, cy + f * tailLen * rScale * 0.7, '/', YELLOW_TONES.richYellow, 17, dimFactor * 0.85);
+          putCell(cx + 2.2 + f * 2.4, cy + f * tailLen * rScale * 0.7, '\\', YELLOW_TONES.warmAmber, 17, dimFactor * 0.85);
+        }
+      }
+
+      // Plot an ASCII folded bouquet wrap cone & ribbon bow progressively from bottom to top
+      function plotBouquetWrap(bloomProg, timeSec) {
+        const rScale = aspectRowScale();
+        const dimFactor = focusFilter === 'all' ? 1.0 : 0.55;
+        const baseSway = breezeOn ? Math.sin(timeSec * 1.1) * 0.45 : 0;
+
+        const yBottomRow = WRAP_GEOM.bottomY * rows;
+        const yTopRow = WRAP_GEOM.topLeft.y * rows;
+        const spanRows = Math.max(1, yBottomRow - yTopRow);
+
+        // Draw wrap rows starting from bottom (yBottomRow) upward toward top rim (yTopRow)
+        const totalRowSteps = Math.max(12, Math.ceil(spanRows));
+        for (let step = 0; step <= totalRowSteps; step++) {
+          // v = 0 at bottom tip of bouquet wrap, v = 1 at upper flared collar
+          const v = step / totalRowSteps;
+          const r = yBottomRow - v * spanRows;
+          const rowBuild = easeOutCubic((bloomProg - (0.01 + v * 0.34)) / 0.16);
+          if (rowBuild <= 0.01) continue;
+
+          const rowSway = baseSway * (0.35 + v * 0.65);
+
+          // Outer cone edges flare out smoothly from narrow base to wide bouquet cradle
+          const flare = Math.pow(v, 0.82);
+          const halfOuterW = (4.8 + flare * (cols * 0.21)) * rowBuild;
+          const centerC = cols * 0.5 + rowSway;
+
+          // Back/inner paper pocket (drawn slightly behind stems at z = 6)
+          const backHalfW = halfOuterW * 0.94;
+          const backSteps = Math.max(2, Math.ceil(backHalfW * 1.2));
+          for (let k = -backSteps; k <= backSteps; k++) {
+            const u = k / Math.max(1, backSteps);
+            const c = centerC + u * backHalfW;
+            const foldWave = Math.sin(u * Math.PI * 3 + v * 2.5);
+            const backTone = foldWave > 0.35 ? '#5c4b2b' : foldWave < -0.35 ? '#2d2415' : '#42351f';
+            const backCh = Math.abs(u) > 0.94 ? (u < 0 ? '/' : '\\') : (foldWave > 0.2 ? ':' : '.');
+            putCell(c, r, backCh, backTone, 6, dimFactor * 0.72);
+          }
+
+          // Front folded wrap skirt (drawn in front of lower stems at z = 15 so stems tuck inside)
+          if (v < 0.76) {
+            const frontV = v / 0.76;
+            const frontHalfW = (4.2 + Math.pow(frontV, 0.85) * (cols * 0.185)) * rowBuild;
+            const frontSteps = Math.max(2, Math.ceil(frontHalfW * 1.25));
+
+            for (let k = -frontSteps; k <= frontSteps; k++) {
+              const u = k / Math.max(1, frontSteps);
+              const c = centerC + u * frontHalfW;
+              const isLeftEdge = Math.abs(u + 1) < 0.06;
+              const isRightEdge = Math.abs(u - 1) < 0.06;
+              const pleat = Math.cos(u * Math.PI * 2.5 - frontV * 1.4);
+
+              let ch = '.';
+              let col = '#8c723c';
+              let z = 15;
+
+              if (isLeftEdge) {
+                ch = '/';
+                col = '#d9b86c';
+                z = 16;
+              } else if (isRightEdge) {
+                ch = '\\';
+                col = '#8f7236';
+                z = 16;
+              } else if (Math.abs(u) < 0.04) {
+                ch = '|';
+                col = '#b8964e';
+                z = 16;
+              } else if (pleat > 0.45) {
+                ch = '+';
+                col = '#cfa959';
+              } else if (pleat < -0.45) {
+                ch = '-';
+                col = '#614d26';
+              } else {
+                ch = (step + Math.abs(k)) % 2 === 0 ? ':' : '~';
+                col = '#9e7e40';
+              }
+
+              putCell(c, r, ch, col, z, dimFactor * 0.94);
+            }
+          }
+        }
+
+        // Woven golden ribbon band & bow around the bouquet waist (builds right after lower wrap)
+        const bowProg = easeOutCubic((bloomProg - 0.08) / 0.18);
+        if (bowProg > 0.01) {
+          const bowR = WRAP_GEOM.bowY * rows;
+          const bowC = cols * 0.5 + baseSway * 0.65;
+          const bandHalfW = (cols * 0.075) * bowProg;
+
+          // Ribbon band across waist
+          for (let dx = -Math.ceil(bandHalfW); dx <= Math.ceil(bandHalfW); dx++) {
+            const u = Math.abs(dx) / Math.max(1, bandHalfW);
+            const tone = u < 0.35 ? YELLOW_TONES.creamHighlight : u < 0.75 ? YELLOW_TONES.sunGold : YELLOW_TONES.warmAmber;
+            const ch = u < 0.2 ? '#' : u < 0.75 ? '=' : '-';
+            putCell(bowC + dx, bowR, ch, tone, 19, dimFactor);
+            putCell(bowC + dx, bowR + 0.85 * rScale, ch, YELLOW_TONES.warmAmber, 19, dimFactor * 0.9);
+          }
+
+          // Left & right ribbon loops + center knot
+          const loopW = 5.2 * bowProg;
+          const loopH = 2.6 * bowProg;
+          for (const side of [-1, 1]) {
+            for (let t = 0; t <= 14; t++) {
+              const ang = (t / 14) * Math.PI * 2;
+              const lx = bowC + side * (1.8 + loopW * 0.5 * (1 - Math.cos(ang)));
+              const ly = bowR + Math.sin(ang) * loopH * rScale * 0.65;
+              const ch = Math.cos(ang) > 0 ? ')' : '(';
+              putCell(lx, ly, ch, side < 0 ? YELLOW_TONES.paleGold : YELLOW_TONES.sunGold, 20, dimFactor);
+            }
+          }
+
+          // Center ribbon shaped gently into a 'C'
+          const cRibbonSteps = 18;
+          for (let i = 0; i <= cRibbonSteps; i++) {
+            const u = i / cRibbonSteps;
+            // Sweep from upper-right (-0.42*PI) around the left arc to lower-right (+0.42*PI), leaving a clear right opening
+            const arcAng = Math.PI + (u - 0.5) * Math.PI * 1.45;
+            const cRadX = 2.55 * bowProg;
+            const cRadY = 2.25 * bowProg * rScale * 0.72;
+            const rx = bowC + 0.35 + Math.cos(arcAng) * cRadX;
+            const ry = bowR + 0.35 * rScale + Math.sin(arcAng) * cRadY;
+            const ch = u < 0.22 ? '/' : u > 0.78 ? '\\' : u < 0.42 || u > 0.58 ? '-' : '(';
+            putCell(rx, ry, ch, YELLOW_TONES.creamHighlight, 21, dimFactor);
+          }
+
+          // Flowing ribbon tails hanging below the bow
+          const tailSteps = Math.max(3, Math.ceil(8.5 * bowProg));
+          for (let s = 1; s <= tailSteps; s++) {
+            const f = s / tailSteps;
+            const tailWave = breezeOn ? Math.sin(timeSec * 1.8 + f * 3.0) * 1.1 * f : 0;
+            putCell(bowC - 1.4 - f * 3.2 + tailWave, bowR + (1.2 + f * 7.5) * rScale * 0.75, '/', YELLOW_TONES.sunGold, 19, dimFactor * 0.92);
+            putCell(bowC + 1.4 + f * 3.2 - tailWave, bowR + (1.2 + f * 7.5) * rScale * 0.75, '\\', YELLOW_TONES.warmAmber, 19, dimFactor * 0.92);
+        }
+
+        // Larger, subtle hidden 'C' monogram tucked softly across the middle of the ribbon
+        const monogramProg = easeOutCubic((bloomProg - 0.34) / 0.24);
+        if (monogramProg > 0.05) {
+          const monoC = bowC;
+          const monoR = bowR + 0.35 * rScale;
+          const shimmer = 0.19 + 0.06 * Math.sin(timeSec * 1.85);
+          // Smooth open-faced 'C' arc: top bar, curved left spine, bottom bar, open right gap
+          const monoGlyphs = [
+            { dc:  1.6, dr: -2.5, ch: '/' },
+            { dc:  0.4, dr: -2.8, ch: '-' },
+            { dc: -0.9, dr: -2.8, ch: '-' },
+            { dc: -2.1, dr: -2.2, ch: '/' },
+            { dc: -2.8, dr: -1.1, ch: '(' },
+            { dc: -3.0, dr:  0.0, ch: '(' },
+            { dc: -2.8, dr:  1.1, ch: '(' },
+            { dc: -2.1, dr:  2.2, ch: '\\' },
+            { dc: -0.9, dr:  2.8, ch: '-' },
+            { dc:  0.4, dr:  2.8, ch: '-' },
+            { dc:  1.6, dr:  2.5, ch: '\\' }
+          ];
+          for (let g = 0; g < monoGlyphs.length; g++) {
+            const item = monoGlyphs[g];
+            if (g / monoGlyphs.length <= monogramProg) {
+              putCell(
+                monoC + item.dc,
+                monoR + item.dr * rScale * 0.72,
+                item.ch,
+                YELLOW_TONES.sunGold,
+                18,
+                dimFactor * shimmer * monogramProg
+              );
+            }
+          }
+        }
+      }
+      }
+
+      // Flush character buffer onto canvas
+      function flushGrid() {
+        for (let r = 0; r < rows; r++) {
+          const rowCells = grid[r];
+          const py = (r + 0.5) * cellH;
+          for (let c = 0; c < cols; c++) {
+            const cell = rowCells[c];
+            if (!cell) continue;
+            ctx.fillStyle = cell.color;
+            if (cell.alpha < 0.99) {
+              ctx.globalAlpha = cell.alpha;
+              ctx.fillText(cell.ch, (c + 0.5) * cellW, py);
+              ctx.globalAlpha = 1;
+            } else {
+              ctx.fillText(cell.ch, (c + 0.5) * cellW, py);
+            }
+          }
+        }
+      }
+
+      // Render complete ASCII bouquet frame
+      function renderBouquet(bloomProg, timeSec) {
+        ctx.clearRect(0, 0, viewW, viewH);
+        drawAmbientMotes(bloomProg, timeSec);
+        allocateGrid();
+
+        plotBouquetWrap(bloomProg, timeSec);
+        plotStems(bloomProg, timeSec);
+        plotLeaves(bloomProg, timeSec);
+        plotBuds(bloomProg, timeSec);
+        plotBouquetTie(bloomProg, timeSec);
+        plotFlowers(bloomProg, timeSec);
+
+        flushGrid();
+      }
+
+      // Synchronize progress HUD
+      function syncHud(bloomProg) {
+        const c = clamp01(bloomProg);
+        const pct = Math.round(c * 100);
+        progressBar.style.width = `${pct}%`;
+      }
+
+      // Main animation loop
+      function frameLoop(nowMs) {
+        if (lastFrameMs === null) {
+          lastFrameMs = nowMs;
+        }
+        const dt = Math.min(100, Math.max(0, nowMs - lastFrameMs));
+        lastFrameMs = nowMs;
+
+        wallMs += dt;
+        elapsedBloomMs = Math.min(BASE_DURATION_MS, elapsedBloomMs + dt * speedMult);
+
+        const bloomProg = elapsedBloomMs / BASE_DURATION_MS;
+        const timeSec = wallMs / 1000;
+
+        renderBouquet(bloomProg, timeSec);
+        syncHud(bloomProg);
+        syncTopLeftQuote(bloomProg);
+
+        rafId = window.requestAnimationFrame(frameLoop);
+      }
+
+      function replayAnimation() {
+        elapsedBloomMs = 0;
+        lastFrameMs = null;
+        lastRenderedQuoteCount = -1;
+        topLeftQuoteText.textContent = '';
+        syncHud(0);
+        syncTopLeftQuote(0);
+        renderBouquet(0, wallMs / 1000);
+        if (musicOn) {
+          setMusicEnabled(true);
+        }
+      }
+
+      // Wire Floating Side Dock Controls
+      dockToggleBtn.addEventListener('click', function () {
+        const collapsed = sideDock.classList.toggle('collapsed');
+        dockToggleBtn.setAttribute('aria-expanded', String(!collapsed));
+      });
+
+      replayBtn.addEventListener('click', replayAnimation);
+
+      breezeBtn.addEventListener('click', function () {
+        breezeOn = !breezeOn;
+        breezeBtn.setAttribute('aria-pressed', String(breezeOn));
+        breezeBtn.textContent = breezeOn ? 'Breeze' : 'Still';
+      });
+
+      musicBtn.addEventListener('click', function () {
+        setMusicEnabled(!musicOn);
+      });
+
+      speedButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const nextSpeed = parseFloat(btn.getAttribute('data-speed') || '1.0');
+          if (!Number.isNaN(nextSpeed) && nextSpeed > 0) {
+            speedMult = nextSpeed;
+            speedButtons.forEach(function (b) {
+              b.classList.toggle('active', b === btn);
+            });
+          }
+        });
+      });
+
+      focusButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const kind = btn.getAttribute('data-focus') || 'all';
+          focusFilter = kind;
+          focusButtons.forEach(function (b) {
+            b.classList.toggle('active', b === btn);
+          });
+        });
+      });
+
+      // Clicking canvas after full bloom replays smoothly
+      canvas.addEventListener('click', function () {
+        if (elapsedBloomMs >= BASE_DURATION_MS) {
+          replayAnimation();
+        }
+      });
+
+      window.addEventListener('resize', resizeStage);
+
+      window.addEventListener('DOMContentLoaded', function () {
+        try {
+          resizeStage();
+          replayAnimation();
+          setMusicEnabled(true);
+          window.addEventListener('pointerdown', unlockAmbientOnGesture);
+          window.addEventListener('keydown', unlockAmbientOnGesture);
+          rafId = window.requestAnimationFrame(frameLoop);
+        } catch (err) {
+          console.error('Bouquet startup error:', err);
+        }
+      });
+  </script>
+</body>
+</html>
